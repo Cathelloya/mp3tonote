@@ -1,0 +1,17 @@
+# MP3 to Note 依赖包列表
+# 如果使用 uv，请使用 pyproject.toml
+# 如果使用 pip，请使用此文件
+
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+jinja2>=3.1.2
+aiofiles>=23.2.1
+openai>=1.3.0
+anthropic>=0.7.0
+pydub>=0.25.1
+speechrecognition>=3.10.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+openai-whisper

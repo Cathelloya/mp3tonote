@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP3 to Note - 语音课程转文字和知识点分析</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/static/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 主要内容 - 三栏布局 -->
+        <main class="main-content">
+            <div class="three-column-layout" id="threeColumnLayout">
+                <!-- 左栏：数据集 -->
+                <div class="left-column resizable-panel">
+                    <div class="dataset-panel">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <div class="app-mini-title">
+                                    <i class="fas fa-microphone-alt"></i>
+                                    <span>MP3 to Note</span>
+                                </div>
+                                <h3><i class="fas fa-database"></i> 数据集</h3>
+                            </div>
+                            <div class="header-actions">
+                                <button class="btn-icon" onclick="showAllFiles()" title="显示所有文件">
+                                    <i class="fas fa-list"></i>
+                                </button>
+                                <button class="btn-icon" onclick="loadTree()" title="刷新">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="dataset-content">
+                            <div id="tree" class="tree-container"></div>
+                        </div>
+                        
+                        <!-- 上传区域 -->
+                        <div class="upload-section">
+                            <div class="upload-drop-zone" onclick="document.getElementById('uploadInput').click()">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>上传文件</span>
+                                <small>点击选择文件或拖拽到此处<br>支持 MP3, WAV, M4A 等音频格式</small>
+                            </div>
+                            <input type="file" id="uploadInput" accept="audio/*" multiple style="display: none;" onchange="handleFileSelect(this.files)" />
+                            <div class="upload-file-list" id="uploadFileList"></div>
+                            <button class="btn btn-primary upload-btn" onclick="uploadSelected()" id="uploadBtn" style="display: none;">
+                                <i class="fas fa-upload"></i> 开始上传
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中栏：处理区域 -->
+                <div class="center-column resizable-panel">
+                    <!-- 选中的文件 -->
+                    <div class="selected-files-panel resizable-sub-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-list"></i> 选中的MP3或文件夹</h3>
+                            <div class="selection-controls">
+                                <button class="btn-outline" onclick="selectAllFiles()">
+                                    <i class="fas fa-check-double"></i> 全选
+                                </button>
+                                <button class="btn-outline" onclick="clearSelection()">
+                                    <i class="fas fa-times"></i> 清空
+                                </button>
+                            </div>
+                        </div>
+                        <div class="selected-files-content">
+                            <div id="fileList" class="file-list-container"></div>
+                            <div class="selected-summary">
+                                <span id="selectedCount">已选择 0 个文件</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 处理进度 -->
+                    <div class="processing-panel resizable-sub-panel">
+                        <div class="resize-handle" data-resize="vertical"></div>
+                        <div class="panel-header">
+                            <h3><i class="fas fa-cogs"></i> 处理进度</h3>
+                        </div>
+                        <div class="processing-content">
+                            <!-- 进度显示区域 -->
+                            <div id="statusSection" class="status-section">
+                                <div id="statusContent" class="status-content">
+                                    <div class="status-placeholder">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span>选择文件后点击"开始处理"开始转写和分析</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 处理选项和按钮 -->
+                            <div class="processing-controls">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="includeAnalysis" checked>
+                                    <span class="checkmark"></span>
+                                    包含AI知识点分析
+                                </label>
+                                <button class="btn btn-success btn-large" onclick="startProcessing()" id="processBtn">
+                                    <i class="fas fa-play"></i> 开始处理
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右栏：导出和预览 -->
+                <div class="right-column resizable-panel">
+                    <div class="export-preview-panel">
+                        <!-- 导出操作区 -->
+                        <div class="export-section">
+                            <div class="panel-header export-header">
+                                <h3><i class="fas fa-file-export"></i> 导出</h3>
+                            </div>
+                            <div class="export-content">
+                                <div class="export-placeholder" id="exportPlaceholder">
+                                    <i class="fas fa-file-alt"></i>
+                                    <span>处理完成后可导出</span>
+                                </div>
+                                <div class="export-actions" id="exportActions" style="display: none;">
+                                    <button class="btn btn-primary btn-compact" onclick="exportResults()">
+                                        <i class="fas fa-file-text"></i> Markdown
+                                    </button>
+                                    <button class="btn btn-outline btn-compact" onclick="exportJSON()">
+                                        <i class="fas fa-download"></i> JSON
+                                    </button>
+                                    <button class="btn btn-outline btn-compact" onclick="clearResults()">
+                                        <i class="fas fa-trash"></i> 清空
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Markdown预览区 -->
+                        <div class="preview-section">
+                            <div class="panel-header preview-header">
+                                <h3><i class="fas fa-eye"></i> 实时预览</h3>
+                                <div class="header-actions">
+                                    <button class="btn-icon" onclick="refreshPreview()" title="刷新预览">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="preview-content" id="previewContent">
+                                <div class="preview-placeholder">
+                                    <i class="fas fa-file-text"></i>
+                                    <span>处理完成后将显示Markdown预览</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">处理中</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 模态框内容 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载指示器 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>处理中，请稍候...</p>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
